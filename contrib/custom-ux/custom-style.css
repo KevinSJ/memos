@@ -1,0 +1,364 @@
+/* =========================================================
+ * Memos UX Enhancements (Mobile Search, Nav & Collapsible Pins)
+ * Paste into /setting#system -> Additional style
+ * ========================================================= */
+
+/* --- Collapsible Pinned Section --- */
+.mux-pinned-bar-wrap {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.mux-pinned-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.875rem;
+  border-radius: var(--radius, 0.5rem);
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--primary) 6%, var(--card));
+  color: var(--card-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.mux-pinned-bar:hover {
+  background: color-mix(in oklch, var(--primary) 11%, var(--card));
+  border-color: color-mix(in oklch, var(--primary) 35%, var(--border));
+}
+
+.mux-pinned-left,
+.mux-pinned-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.mux-pinned-left svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.mux-pinned-title {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.mux-pinned-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.25rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: color-mix(in oklch, var(--primary) 15%, transparent);
+  color: var(--primary);
+}
+
+.mux-pinned-right {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.mux-pinned-chevron {
+  transition: transform 180ms ease;
+}
+
+.mux-pinned-bar[data-collapsed="0"] .mux-pinned-chevron {
+  transform: rotate(90deg);
+}
+
+/* Hide collapsed pinned memos without detaching React DOM nodes */
+[data-mux-pinned-hidden="1"] {
+  display: none !important;
+}
+
+[data-mux-pinned-tile-hidden="1"] {
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* Visual cue for expanded pinned memos */
+[data-mux-pinned-card="1"] {
+  border-left: 3px solid color-mix(in oklch, var(--primary) 65%, transparent) !important;
+}
+
+[data-mux-pinned-last="1"] {
+  margin-bottom: 0.875rem !important;
+}
+
+/* --- Visible Sticky Mobile Search Bar (< 768px) --- */
+[data-mux-has-search="1"] {
+  flex-wrap: wrap !important;
+  row-gap: 0.5rem;
+  z-index: 30 !important;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 65%, transparent);
+}
+
+[data-mux-has-search="1"] > :not([data-mux="mobile-search"]) {
+  flex-shrink: 0;
+}
+
+[data-mux-has-search="1"] > div.w-full:not([data-mux="mobile-search"]) {
+  width: auto !important;
+  flex: 1 1 auto;
+}
+
+.mux-mobile-search {
+  flex: 1 0 100%;
+  width: 100%;
+  padding-bottom: 0.125rem;
+}
+
+.mux-search-form {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.375rem 0.25rem 0.65rem;
+  border-radius: calc(var(--radius, 0.5rem) + 2px);
+  border: 1px solid var(--border);
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.mux-search-form:focus-within {
+  border-color: var(--ring);
+  background: var(--card);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 22%, transparent);
+}
+
+.mux-search-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+
+/* 16px prevents iOS Safari auto-zoom on focus */
+.mux-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 16px !important;
+  line-height: 1.4;
+  padding: 0.15rem 0.2rem;
+  outline: none;
+}
+
+.mux-search-input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.8;
+}
+
+.mux-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.mux-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mux-search-clear:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.mux-search-clear[hidden] {
+  display: none !important;
+}
+
+.mux-search-submit {
+  flex-shrink: 0;
+  height: 1.9rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: var(--radius, 0.5rem);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mux-search-submit:active {
+  opacity: 0.85;
+}
+
+/* --- Mobile Bottom Navigation Bar (< 640px) --- */
+.mux-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 639.98px) {
+  .mux-bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in oklch, var(--background) 88%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: transform 180ms ease, opacity 180ms ease;
+  }
+
+  .mux-bottom-nav[hidden],
+  body.mux-keyboard-open .mux-bottom-nav,
+  body.mux-modal-open .mux-bottom-nav {
+    transform: translateY(115%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mux-nav-btn {
+    flex: 1 1 0;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-height: 2.9rem;
+    padding: 0.2rem 0.25rem;
+    border: 0;
+    border-radius: var(--radius, 0.5rem);
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+
+  .mux-nav-btn.is-active {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .mux-nav-btn:active {
+    background: var(--accent);
+  }
+
+  .mux-nav-compose {
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0 0.25rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: var(--shadow-md);
+  }
+
+  .mux-nav-compose:active {
+    background: var(--primary);
+    opacity: 0.88;
+    transform: scale(0.96);
+  }
+
+  /* Prevent bottom nav from covering the last memo */
+  main {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* --- Floating Back-to-Top Button --- */
+.mux-back-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1.25rem;
+  z-index: 35;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--foreground);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease, background-color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mux-back-top[data-visible="1"] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.mux-back-top:hover {
+  background: var(--accent);
+}
+
+@media (max-width: 639.98px) {
+  .mux-back-top {
+    bottom: calc(4.65rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.mux-keyboard-open .mux-back-top,
+  body.mux-modal-open .mux-back-top {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* --- Mobile Scrolling & Overflow Guardrails --- */
+@media (max-width: 767.98px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  main article pre {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  main article a {
+    overflow-wrap: anywhere;
+  }
+}
