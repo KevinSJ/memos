@@ -143,11 +143,20 @@
   }
 
   function hasOpenOverlay() {
-    return Boolean(
-      document.querySelector(
-        '[data-slot="sheet-content"], [data-slot="dialog-content"], [role="dialog"]'
-      )
+    const candidates = document.querySelectorAll(
+      '[data-slot="sheet-content"], [data-slot="dialog-content"], [role="dialog"]'
     );
+    for (const el of candidates) {
+      if (el.hidden || el.hasAttribute("data-closed") || el.getAttribute("aria-hidden") === "true") {
+        continue;
+      }
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") {
+        continue;
+      }
+      return true;
+    }
+    return false;
   }
 
   function isPinnedArticle(article) {
@@ -538,7 +547,7 @@
         setTimeout(() => focusComposer(0), 120);
       } else {
         window.scrollTo({ top: 0, behavior: "smooth" });
-        setTimeout(() => focusComposer(0), 150);
+        focusComposer(0);
       }
     } else if (action === "filter") {
       if (!clickNativeDrawer("explorer")) {
@@ -551,6 +560,27 @@
   });
   document.body.appendChild(bottomNav);
 
+  // --- Soft Keyboard State ---
+  let focusOutTimer = null;
+  let pointerDownTimer = null;
+  let keyboardOpenScrollY = 0;
+  let wasViewportShrunk = false;
+
+  function isViewportShrunk() {
+    const vv = window.visualViewport;
+    if (!vv) return false;
+    return window.innerHeight - vv.height > 120;
+  }
+
+  function setKeyboardOpen(open) {
+    if (open) {
+      keyboardOpenScrollY = window.scrollY;
+      document.body.classList.add("mux-keyboard-open");
+    } else {
+      document.body.classList.remove("mux-keyboard-open");
+    }
+  }
+
   function syncBottomNav() {
     const pathname = window.location.pathname;
     bottomNav.hidden = isAuthRoute(pathname);
@@ -559,6 +589,9 @@
     if (homeBtn) homeBtn.classList.toggle("is-active", pathname === "/");
     if (exploreBtn) exploreBtn.classList.toggle("is-active", pathname === "/explore");
     document.body.classList.toggle("mux-modal-open", hasOpenOverlay());
+    if (!isEditableElement(document.activeElement) && !isViewportShrunk()) {
+      setKeyboardOpen(false);
+    }
   }
 
   // --- Feature 4: Floating Back-to-Top Button ---
@@ -575,26 +608,62 @@
 
   function onScroll() {
     backTopBtn.setAttribute("data-visible", window.scrollY > 360 ? "1" : "0");
+    if (
+      document.body.classList.contains("mux-keyboard-open") &&
+      !isViewportShrunk() &&
+      Math.abs(window.scrollY - keyboardOpenScrollY) > 120
+    ) {
+      setKeyboardOpen(false);
+    }
   }
 
   // --- Soft Keyboard & Keyboard Shortcut ("/") ---
-  let focusOutTimer = null;
-
   function onFocusIn(e) {
     if (focusOutTimer) {
       clearTimeout(focusOutTimer);
       focusOutTimer = null;
     }
     if (isEditableElement(e.target)) {
-      document.body.classList.add("mux-keyboard-open");
+      setKeyboardOpen(true);
+    } else if (!isViewportShrunk()) {
+      setKeyboardOpen(false);
     }
   }
 
   function onFocusOut() {
     if (focusOutTimer) clearTimeout(focusOutTimer);
     focusOutTimer = setTimeout(() => {
-      if (!isEditableElement(document.activeElement)) {
-        document.body.classList.remove("mux-keyboard-open");
+      focusOutTimer = null;
+      if (!isEditableElement(document.activeElement) && !isViewportShrunk()) {
+        setKeyboardOpen(false);
+      }
+    }, 120);
+  }
+
+  function onViewportResize() {
+    const shrunk = isViewportShrunk();
+    if (shrunk) {
+      wasViewportShrunk = true;
+      if (isEditableElement(document.activeElement)) {
+        setKeyboardOpen(true);
+      }
+    } else if (wasViewportShrunk) {
+      wasViewportShrunk = false;
+      setKeyboardOpen(false);
+    }
+  }
+
+  function onPointerDown(e) {
+    if (!document.body.classList.contains("mux-keyboard-open")) return;
+    if (isEditableElement(e.target)) return;
+    if (e.target instanceof Element && e.target.closest(".mux-search-form, .memo-editor-content")) {
+      return;
+    }
+    if (pointerDownTimer) clearTimeout(pointerDownTimer);
+    pointerDownTimer = setTimeout(() => {
+      pointerDownTimer = null;
+      if (!isEditableElement(document.activeElement) || !isViewportShrunk()) {
+        setKeyboardOpen(false);
       }
     }, 120);
   }
@@ -656,13 +725,18 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("focusin", onFocusIn, true);
   document.addEventListener("focusout", onFocusOut, true);
+  document.addEventListener("pointerdown", onPointerDown, { capture: true, passive: true });
   document.addEventListener("keydown", onKeyDown);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", onViewportResize);
+  }
 
   runSync();
 
   window.__memosUxCleanup = () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (focusOutTimer) clearTimeout(focusOutTimer);
+    if (pointerDownTimer) clearTimeout(pointerDownTimer);
     observer.disconnect();
     window.history.pushState = origPushState;
     window.history.replaceState = origReplaceState;
@@ -671,7 +745,11 @@
     window.removeEventListener("scroll", onScroll);
     document.removeEventListener("focusin", onFocusIn, true);
     document.removeEventListener("focusout", onFocusOut, true);
+    document.removeEventListener("pointerdown", onPointerDown, { capture: true });
     document.removeEventListener("keydown", onKeyDown);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener("resize", onViewportResize);
+    }
     document.body.classList.remove("mux-keyboard-open", "mux-modal-open");
     document.querySelectorAll('[data-mux-has-search="1"]').forEach((el) => {
       el.removeAttribute("data-mux-has-search");
