@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.32.0](https://github.com/KevinSJ/memos/compare/v0.31.0...v0.32.0) (2026-12-19)
+
+
+### Features
+
+* **contrib:** add custom CSS/JS for mobile search, nav, and collapsible pins ([797b41c](https://github.com/KevinSJ/memos/commit/797b41c6635f95fa2a60edda165ffa650f1b9100))
+* **contrib:** add custom CSS/JS for mobile search, nav, and collapsible pins ([c66a00e](https://github.com/KevinSJ/memos/commit/c66a00ec7edbccb7a1a5e0a7fec8716bb1475afe))
+
+
+### Bug Fixes
+
+* **ci:** pin mcp sdk ([da22579](https://github.com/KevinSJ/memos/commit/da2257926e2bcce021964b7bdc5e854292574e91))
+* **contrib:** prevent bottom nav bar from staying hidden after compose focus ([ca8df64](https://github.com/KevinSJ/memos/commit/ca8df64c79f00fa22acdd5392bb45dfefee7770b))
+* **contrib:** prevent bottom nav bar from staying hidden after compose focus ([1d342fd](https://github.com/KevinSJ/memos/commit/1d342fd19b506f21f91e5f0ee1905bb873c30f8b))
+
 ## [0.31.0](https://github.com/KevinSJ/memos/compare/v0.30.0...v0.31.0) (2026-10-12)
 
 
